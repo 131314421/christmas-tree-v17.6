@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="Christmas Tree v17.6 — 粒子圣诞树，拖动旋转，滚轮缩放。" />
+<meta name="description" content="Christmas Tree v17.6 — 赛博粒子圣诞树：摄像头手势控制、自选照片挂饰、背景音乐、全屏沉浸。" />
 <meta name="theme-color" content="#04060e" />
 <title>Christmas Tree · v17.6</title>
 <style>
@@ -109,6 +109,164 @@
   @media (prefers-reduced-motion: reduce) {
     h1 { animation: none; }
   }
+
+  /* ---------------- 控制栏 ---------------- */
+  .toolbar {
+    position: fixed;
+    z-index: 4;
+    display: flex;
+    gap: 9px;
+    pointer-events: auto;
+  }
+  @media (min-width: 761px) { .toolbar { top: 24px; right: 26px; } }
+  @media (min-width: 761px) {
+    .menu {
+      left: auto;
+      right: 26px;
+      top: 78px;
+      bottom: auto;
+      transform: translateY(-8px);
+    }
+    .menu.show { transform: translateY(0); }
+  }
+  @media (max-width: 760px) {
+    .toolbar {
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(94px + env(safe-area-inset-bottom, 0px));
+      gap: 8px;
+    }
+  }
+
+  .tool {
+    width: 42px; height: 42px;
+    padding: 0;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 214, 150, 0.22);
+    background: rgba(7, 14, 26, 0.58);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: rgba(226, 236, 250, 0.6);
+    cursor: pointer;
+    transition: color .3s, border-color .3s, box-shadow .3s, background .3s, transform .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tool svg { width: 19px; height: 19px; }
+  .tool:hover { color: #ffe9c4; border-color: rgba(255, 208, 140, 0.5); }
+  .tool:active { transform: scale(.94); }
+  .tool.on {
+    color: #ffe3b0;
+    border-color: rgba(255, 200, 120, 0.72);
+    background: rgba(255, 168, 70, 0.13);
+    box-shadow: 0 0 20px rgba(255, 176, 84, 0.32), inset 0 0 12px rgba(255, 200, 120, 0.12);
+  }
+  .tool.deny { color: rgba(255, 140, 140, 0.85); border-color: rgba(255, 120, 120, 0.4); }
+
+  @media (max-width: 760px) {
+    .tool { width: 38px; height: 38px; }
+    .tool svg { width: 17px; height: 17px; }
+  }
+
+  /* ---------------- 摄像头预览 ---------------- */
+  .cam {
+    position: fixed;
+    z-index: 4;
+    width: 124px; height: 93px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(120, 200, 255, 0.2);
+    background: #000;
+    opacity: 0;
+    transform: translateY(8px) scale(.98);
+    transition: opacity .4s ease, transform .4s ease, border-color .4s ease, box-shadow .4s ease;
+    pointer-events: none;
+  }
+  .cam.show { opacity: 0.6; transform: none; }
+  .cam.hand { opacity: 0.96; border-color: rgba(130, 255, 205, 0.62); box-shadow: 0 0 22px rgba(90, 240, 180, 0.28); }
+  .cam canvas { display: block; width: 100%; height: 100%; }
+  @media (min-width: 761px) { .cam { left: 22px; bottom: 22px; } }
+  @media (max-width: 760px) {
+    .cam {
+      left: 12px;
+      top: 100px;
+      width: 88px;
+      height: 66px;
+      border-radius: 11px;
+    }
+  }
+
+  /* ---------------- 音乐弹层 ---------------- */
+  .menu {
+    position: fixed;
+    z-index: 5;
+    left: 50%;
+    bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(10px);
+    width: min(292px, 78vw);
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 214, 150, 0.2);
+    background: rgba(8, 16, 30, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s, transform .3s;
+    text-align: center;
+  }
+  .menu.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .menu p {
+    margin: 0 0 10px;
+    font-size: 10px;
+    letter-spacing: .32em;
+    text-indent: .32em;
+    color: rgba(255, 214, 150, 0.55);
+  }
+  .menu button {
+    display: block;
+    width: 100%;
+    margin-top: 7px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(236, 244, 255, 0.85);
+    font-family: inherit;
+    font-size: 12.5px;
+    letter-spacing: .06em;
+    cursor: pointer;
+    transition: background .25s, border-color .25s, color .25s;
+  }
+  .menu button:hover { background: rgba(255, 200, 130, 0.12); border-color: rgba(255, 200, 130, 0.4); color: #ffe8c4; }
+
+  /* ---------------- 提示 ---------------- */
+  .toast {
+    position: fixed;
+    z-index: 6;
+    left: 50%;
+    bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(8px);
+    max-width: 84vw;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 214, 150, 0.22);
+    background: rgba(6, 12, 22, 0.84);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: rgba(255, 236, 206, 0.92);
+    font-size: 12px;
+    letter-spacing: .08em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .35s, transform .35s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (min-width: 761px) { .toast { bottom: 152px; } }
 </style>
 </head>
 <body>
@@ -121,11 +279,56 @@
   </header>
 
   <div class="footer">
-    <span>拖动旋转 · 滚轮缩放</span>
+    <span>拖动旋转 · 双指缩放 · 摄像头手势</span>
     <div class="rule"></div>
     <span><em>Faith · Hope · Love</em></span>
   </div>
 </div>
+
+<div class="toolbar" id="toolbar">
+  <button class="tool" id="btnGesture" type="button" title="摄像头手势控制" aria-label="摄像头手势控制">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2"/><path d="M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2"/>
+      <path d="M20 15.5v2A2.5 2.5 0 0 1 17.5 20h-2"/><path d="M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/>
+      <circle cx="12" cy="12" r="3.1"/>
+    </svg>
+  </button>
+  <button class="tool" id="btnPhoto" type="button" title="添加我的照片" aria-label="添加我的照片">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4.5" width="18" height="15" rx="2.6"/>
+      <circle cx="8.6" cy="9.8" r="1.5"/>
+      <path d="M3.6 17.2l4.6-4.4 3.4 3.2 3.1-3.6 5.2 5"/>
+    </svg>
+  </button>
+  <button class="tool" id="btnMusic" type="button" title="背景音乐" aria-label="背景音乐">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 17.5V6.4l9-1.9v11"/>
+      <circle cx="6.6" cy="17.7" r="2.4"/><circle cx="15.6" cy="15.9" r="2.4"/>
+    </svg>
+  </button>
+  <button class="tool" id="btnFull" type="button" title="全屏显示" aria-label="全屏显示">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9V6.4A2.4 2.4 0 0 1 6.4 4H9"/><path d="M15 4h2.6A2.4 2.4 0 0 1 20 6.4V9"/>
+      <path d="M20 15v2.6A2.4 2.4 0 0 1 17.6 20H15"/><path d="M9 20H6.4A2.4 2.4 0 0 1 4 17.6V15"/>
+    </svg>
+  </button>
+</div>
+
+<div class="cam" id="camWrap" aria-hidden="true">
+  <video id="camVideo" playsinline muted autoplay></video>
+  <canvas id="camCanvas" width="186" height="140"></canvas>
+</div>
+
+<div class="menu" id="musicMenu" role="dialog" aria-label="背景音乐">
+  <p>Background Music</p>
+  <button type="button" data-act="builtin">内置《Jingle Bells》</button>
+  <button type="button" data-act="file">选择我的音乐文件</button>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<input id="photoInput" type="file" accept="image/*" multiple hidden />
+<input id="musicInput" type="file" accept="audio/*" hidden />
 
 <script>
 (function () {
@@ -299,17 +502,48 @@
     lastX: 0
   };
 
+  var pointers = {};
+  var pinchDist = 0;
+
+  function pinchDistance() {
+    var ids = Object.keys(pointers);
+    if (ids.length < 2) return 0;
+    var a = pointers[ids[0]], b = pointers[ids[1]];
+    var dx = a.x - b.x, dy = a.y - b.y;
+    return Math.sqrt(dx * dx + dy * dy) || 1;
+  }
+
   canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    if (Object.keys(pointers).length >= 2) {
+      view.dragging = false;
+      pinchDist = pinchDistance();
+      canvas.classList.remove('dragging');
+      return;
+    }
     view.dragging = true;
     view.lastX = e.clientX;
     view.vel = 0;
     canvas.classList.add('dragging');
-    if (canvas.setPointerCapture) {
-      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-    }
   });
 
   canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId].x = e.clientX;
+    pointers[e.pointerId].y = e.clientY;
+
+    if (Object.keys(pointers).length >= 2) {
+      var d = pinchDistance();
+      if (pinchDist > 0 && d > 0) {
+        view.zoomTarget = clamp(view.zoomTarget * (d / pinchDist), 0.64, 1.65);
+      }
+      pinchDist = d;
+      return;
+    }
+
     if (!view.dragging) return;
     var dx = e.clientX - view.lastX;
     view.lastX = e.clientX;
@@ -318,11 +552,15 @@
   });
 
   function endDrag(e) {
-    if (!view.dragging) return;
-    view.dragging = false;
-    canvas.classList.remove('dragging');
-    if (e && canvas.releasePointerCapture) {
+    if (e && pointers[e.pointerId]) delete pointers[e.pointerId];
+    if (canvas.releasePointerCapture && e) {
       try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+    if (Object.keys(pointers).length === 0) {
+      view.dragging = false;
+      canvas.classList.remove('dragging');
+    } else {
+      pinchDist = pinchDistance();
     }
   }
   canvas.addEventListener('pointerup', endDrag);
@@ -331,7 +569,7 @@
 
   canvas.addEventListener('wheel', function (e) {
     e.preventDefault();
-    view.zoomTarget = clamp(view.zoomTarget * (1 - e.deltaY * 0.0012), 0.62, 1.95);
+    view.zoomTarget = clamp(view.zoomTarget * (1 - e.deltaY * 0.0012), 0.64, 1.65);
   }, { passive: false });
 
   /* ---------------- 尺寸与背景 ---------------- */
@@ -541,13 +779,562 @@
     if (px < -160 || px > W + 160 || py < -160 || py > H + 160) return;
     var o = pointPool[pointCount];
     if (!o) o = pointPool[pointCount] = {};
-    o.px = px; o.py = py; o.d = d; o.sp = sprite; o.a = alpha; o.z = zc;
+    o.px = px; o.py = py; o.d = d; o.sp = sprite; o.a = alpha; o.z = zc; o.photo = false;
     visible.push(o);
     pointCount++;
   }
 
+  function emitPhoto(sprite, x, y, z, size, alpha) {
+    var z1 = x * P.sa + z * P.ca;
+    var zc = CFG.camZ + z1;
+    if (zc < 150) return;
+    var s = P.K / zc;
+    var px = P.cx + (x * P.ca - z * P.sa) * s;
+    var py = P.cy - y * s;
+    var d = size * s * 1.12;
+    if (px < -200 || px > W + 200 || py < -200 || py > H + 200) return;
+    var o = pointPool[pointCount];
+    if (!o) o = pointPool[pointCount] = {};
+    o.px = px; o.py = py; o.d = d; o.sp = sprite; o.a = alpha; o.z = zc; o.photo = true;
+    visible.push(o);
+    pointCount++;
+  }
+
+  /* ---------------- 提示 ---------------- */
+  var toastTimer = 0;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+  }
+
+  function setBtn(id, on) {
+    var b = document.getElementById(id);
+    if (b) b.classList.toggle('on', !!on);
+  }
+
+  /* ---------------- 照片挂饰 ---------------- */
+  var photoSlots = [];
+  var MAX_PHOTOS = 12;
+
+  function photoSprite(img) {
+    var S = 192;
+    var c = document.createElement('canvas');
+    c.width = c.height = S;
+    var g = c.getContext('2d');
+    var mid = S / 2;
+    var R = S * 0.355;
+
+    var halo = g.createRadialGradient(mid, mid, R * 0.8, mid, mid, S / 2);
+    halo.addColorStop(0, 'rgba(255,208,138,0.62)');
+    halo.addColorStop(0.5, 'rgba(255,170,86,0.18)');
+    halo.addColorStop(1, 'rgba(255,150,60,0)');
+    g.fillStyle = halo;
+    g.beginPath();
+    g.arc(mid, mid, S / 2, 0, TAU);
+    g.fill();
+
+    var side = Math.min(img.width, img.height) || 1;
+    var sx0 = (img.width - side) / 2;
+    var sy0 = (img.height - side) / 2;
+    g.save();
+    g.beginPath();
+    g.arc(mid, mid, R, 0, TAU);
+    g.closePath();
+    g.clip();
+    g.drawImage(img, sx0, sy0, side, side, mid - R, mid - R, R * 2, R * 2);
+    g.restore();
+
+    g.lineWidth = 5;
+    g.strokeStyle = 'rgba(255,216,152,0.94)';
+    g.beginPath();
+    g.arc(mid, mid, R + 1, 0, TAU);
+    g.stroke();
+
+    g.lineWidth = 1.3;
+    g.strokeStyle = 'rgba(255,246,220,0.8)';
+    g.beginPath();
+    g.arc(mid, mid, R + 5.5, 0, TAU);
+    g.stroke();
+
+    g.fillStyle = 'rgba(255,228,172,0.9)';
+    g.beginPath();
+    g.arc(mid, mid - R - 8, 2.4, 0, TAU);
+    g.fill();
+
+    return c;
+  }
+
+  function applyPhotos(files) {
+    var list = [].slice.call(files).slice(0, MAX_PHOTOS);
+    if (!list.length) return;
+    var loaded = [];
+    var pending = list.length;
+
+    function commit() {
+      var ok = [];
+      var i;
+      for (i = 0; i < loaded.length; i++) if (loaded[i]) ok.push(loaded[i]);
+      if (!ok.length) { toast('照片读取失败，换几张试试'); return; }
+
+      var n = ok.length;
+      var slots = [];
+      var front = Math.PI / 2 - view.angle;
+      var span = n === 1 ? 0 : 2.05;
+      for (i = 0; i < n; i++) {
+        var u = 0.17 + (i + 0.5) / n * 0.66;
+        var r = CFG.treeR * Math.pow(1 - u, 1.08) * 0.99;
+        var off = n === 1 ? 0 : (i / (n - 1) - 0.5) * span;
+        slots.push({
+          sprite: photoSprite(ok[i]),
+          r: r + 2,
+          baseAng: front + off + rand(-0.05, 0.05),
+          y: CFG.baseY + u * CFG.treeH,
+          phase: rand(0, TAU)
+        });
+      }
+      photoSlots = slots;
+      toast('已挂上 ' + n + ' 张照片');
+    }
+
+    list.forEach(function (f) {
+      var img = new Image();
+      var url = URL.createObjectURL(f);
+      img.onload = function () { loaded.push(img); if (--pending === 0) commit(); };
+      img.onerror = function () { loaded.push(null); if (--pending === 0) commit(); };
+      img.src = url;
+    });
+  }
+
+  /* ---------------- 摄像头手势 ---------------- */
+  var GEST = {
+    on: false,
+    stream: null,
+    video: null,
+    loop: 0,
+    cur: null,
+    prev: null,
+    prevC: null,
+    hasHand: false,
+    lastSeen: 0,
+    dctx: null,
+    dcanvas: null,
+    pctx: null,
+    pcanvas: null
+  };
+
+  var DG_W = 80, DG_H = 60;
+  var spark = 0;
+
+  function drawPreview(mx, my, moving) {
+    var c = GEST.pcanvas, g = GEST.pctx;
+    if (!c || !g || !GEST.video) return;
+    var pw = c.width, ph = c.height;
+    g.clearRect(0, 0, pw, ph);
+    g.save();
+    g.translate(pw, 0);
+    g.scale(-1, 1);
+    g.drawImage(GEST.video, 0, 0, pw, ph);
+    g.restore();
+
+    var vg = g.createLinearGradient(0, 0, 0, ph);
+    vg.addColorStop(0, 'rgba(5,12,24,0.6)');
+    vg.addColorStop(0.42, 'rgba(5,12,24,0)');
+    vg.addColorStop(1, 'rgba(5,12,24,0.68)');
+    g.fillStyle = vg;
+    g.fillRect(0, 0, pw, ph);
+
+    if (moving && GEST.hasHand) {
+      var hx = (1 - mx) * pw;
+      var hy = my * ph;
+      g.beginPath();
+      g.arc(hx, hy, 17, 0, TAU);
+      g.strokeStyle = 'rgba(140,255,205,0.85)';
+      g.lineWidth = 2;
+      g.stroke();
+      g.beginPath();
+      g.arc(hx, hy, 3.4, 0, TAU);
+      g.fillStyle = 'rgba(196,255,228,0.95)';
+      g.fill();
+    }
+  }
+
+  function processGesture() {
+    var v = GEST.video;
+    if (!v || v.readyState < 2 || !GEST.dctx) return;
+
+    GEST.dctx.drawImage(v, 0, 0, DG_W, DG_H);
+    var data = GEST.dctx.getImageData(0, 0, DG_W, DG_H).data;
+    var cur = GEST.cur;
+    var i, p;
+    for (i = 0, p = 0; i < DG_W * DG_H; i++, p += 4) {
+      cur[i] = data[p] * 0.299 + data[p + 1] * 0.587 + data[p + 2] * 0.114;
+    }
+
+    if (!GEST.prev) {
+      GEST.prev = new Float32Array(cur);
+      drawPreview(0.5, 0.5, false);
+      return;
+    }
+
+    var n = 0, sx = 0, sy = 0;
+    for (var y = 0; y < DG_H; y++) {
+      for (var x = 0; x < DG_W; x++) {
+        i = y * DG_W + x;
+        var diff = cur[i] - GEST.prev[i];
+        if (diff > 16 || diff < -16) { n++; sx += x; sy += y; }
+      }
+    }
+
+    var mx = n ? sx / n / DG_W : 0.5;
+    var my = n ? sy / n / DG_H : 0.5;
+    var moving = n > DG_W * DG_H * 0.007;
+
+    if (moving) {
+      var pcx = GEST.prevC ? GEST.prevC.x : mx;
+      var pcy = GEST.prevC ? GEST.prevC.y : my;
+      var dx = mx - pcx;
+      var dy = my - pcy;
+
+      /* 首次出现或跳变过大时，只记录位置，不产生位移 */
+      if (Math.abs(dx) < 0.3 && Math.abs(dy) < 0.3) {
+        var adx = Math.abs(dx), ady = Math.abs(dy);
+        if (adx > 0.032 && adx >= ady) {
+          var rot = -dx * 4.6;
+          view.angle += clamp(rot, -0.14, 0.14);
+          spark = Math.min(1, spark + Math.abs(rot) * 0.55);
+        } else if (ady > 0.024) {
+          var zoo = -dy * 1.5;
+          view.zoomTarget = clamp(view.zoomTarget + clamp(zoo, -0.06, 0.06), 0.64, 1.65);
+        }
+      }
+      GEST.prevC = { x: mx, y: my };
+      GEST.lastSeen = performance.now();
+    }
+
+    var hand = (performance.now() - GEST.lastSeen) < 900;
+    if (hand !== GEST.hasHand) {
+      GEST.hasHand = hand;
+      var wrap = document.getElementById('camWrap');
+      if (wrap) wrap.classList.toggle('hand', hand);
+    }
+
+    GEST.prev.set(cur);
+    drawPreview(mx, my, moving && hand);
+  }
+
+  function startGesture() {
+    if (GEST.on) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast('当前环境不支持摄像头');
+      return;
+    }
+
+    var v = document.getElementById('camVideo');
+    GEST.video = v;
+
+    if (!GEST.dcanvas) {
+      GEST.dcanvas = document.createElement('canvas');
+      GEST.dcanvas.width = DG_W;
+      GEST.dcanvas.height = DG_H;
+      GEST.dctx = GEST.dcanvas.getContext('2d', { willReadFrequently: true });
+      GEST.pcanvas = document.getElementById('camCanvas');
+      GEST.pctx = GEST.pcanvas.getContext('2d');
+      GEST.cur = new Float32Array(DG_W * DG_H);
+    }
+
+    function ready() {
+      GEST.on = true;
+      GEST.prev = null;
+      GEST.prevC = null;
+      setBtn('btnGesture', true);
+      document.getElementById('camWrap').classList.add('show');
+      clearInterval(GEST.loop);
+      GEST.loop = setInterval(processGesture, 66);
+      toast('手势已开启 · 挥手旋转，抬手放大');
+    }
+
+    if (GEST.stream) {
+      var pr0 = v.play();
+      if (pr0 && pr0.catch) pr0.catch(function () {});
+      ready();
+      return;
+    }
+
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } },
+      audio: false
+    }).then(function (stream) {
+      GEST.stream = stream;
+      v.srcObject = stream;
+      var pr = v.play();
+      if (pr && pr.catch) pr.catch(function () {});
+      ready();
+    }).catch(function () {
+      setBtn('btnGesture', false);
+      toast('未获得摄像头权限，请在浏览器里允许后重试');
+    });
+  }
+
+  function stopGesture() {
+    GEST.on = false;
+    clearInterval(GEST.loop);
+    GEST.loop = 0;
+    GEST.prev = null;
+    GEST.prevC = null;
+    GEST.hasHand = false;
+    setBtn('btnGesture', false);
+    var wrap = document.getElementById('camWrap');
+    if (wrap) {
+      wrap.classList.remove('show');
+      wrap.classList.remove('hand');
+    }
+    if (GEST.stream) {
+      GEST.stream.getTracks().forEach(function (tr) { tr.stop(); });
+      GEST.stream = null;
+    }
+    var v = document.getElementById('camVideo');
+    if (v) v.srcObject = null;
+  }
+
+  /* ---------------- 背景音乐 ---------------- */
+  var MELODY = [
+    64, 64, 64, 64, 64, 64, 64, 67, 60, 62, 64, 0,
+    65, 65, 65, 65, 64, 64, 64, 62, 62, 67, 0,
+    64, 64, 64, 64, 64, 64, 64, 67, 60, 62, 64, 0,
+    65, 65, 65, 65, 64, 64, 67, 67, 65, 62, 60, 0
+  ];
+
+  var music = {
+    ctx: null,
+    master: null,
+    noise: null,
+    playing: false,
+    timer: 0,
+    nextAt: 0,
+    idx: 0,
+    el: null,
+    mode: 'builtin'
+  };
+
+  function audioCtx() {
+    if (!music.ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      music.ctx = new AC();
+      music.master = music.ctx.createGain();
+      music.master.gain.value = 0;
+      music.master.connect(music.ctx.destination);
+
+      var len = Math.floor(music.ctx.sampleRate * 2);
+      var buf = music.ctx.createBuffer(1, len, music.ctx.sampleRate);
+      var chan = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) chan[i] = Math.random() * 2 - 1;
+      var src = music.ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      var lp = music.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 300;
+      var ng = music.ctx.createGain();
+      ng.gain.value = 0.055;
+      src.connect(lp);
+      lp.connect(ng);
+      ng.connect(music.master);
+      try { src.start(); } catch (err) {}
+      music.noise = src;
+    }
+    if (music.ctx.state === 'suspended') music.ctx.resume();
+    return music.ctx;
+  }
+
+  function bell(ctx, freq, at, dur) {
+    var m = music.master;
+
+    var o1 = ctx.createOscillator();
+    o1.type = 'sine';
+    o1.frequency.value = freq;
+    var g1 = ctx.createGain();
+    g1.gain.setValueAtTime(0.0001, at);
+    g1.gain.exponentialRampToValueAtTime(0.82, at + 0.006);
+    g1.gain.exponentialRampToValueAtTime(0.0001, at + dur * 1.9);
+    o1.connect(g1);
+    g1.connect(m);
+    o1.start(at);
+    o1.stop(at + dur * 2.1);
+
+    var o2 = ctx.createOscillator();
+    o2.type = 'triangle';
+    o2.frequency.value = freq * 2.006;
+    var g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.0001, at);
+    g2.gain.exponentialRampToValueAtTime(0.2, at + 0.006);
+    g2.gain.exponentialRampToValueAtTime(0.0001, at + dur * 0.85);
+    o2.connect(g2);
+    g2.connect(m);
+    o2.start(at);
+    o2.stop(at + dur);
+
+    var o3 = ctx.createOscillator();
+    o3.type = 'sine';
+    o3.frequency.value = freq * 3.01;
+    var g3 = ctx.createGain();
+    g3.gain.setValueAtTime(0.0001, at);
+    g3.gain.exponentialRampToValueAtTime(0.075, at + 0.006);
+    g3.gain.exponentialRampToValueAtTime(0.0001, at + dur * 0.5);
+    o3.connect(g3);
+    g3.connect(m);
+    o3.start(at);
+    o3.stop(at + dur * 0.75);
+  }
+
+  function scheduleMelody() {
+    var ctx = music.ctx;
+    if (!ctx) return;
+    var beat = 0.46;
+    while (music.nextAt < ctx.currentTime + 0.4) {
+      var n = MELODY[music.idx % MELODY.length];
+      if (n > 0) bell(ctx, 440 * Math.pow(2, (n - 69) / 12), music.nextAt, beat * 0.95);
+      music.nextAt += beat;
+      music.idx++;
+    }
+  }
+
+  function playBuiltin() {
+    var ctx = audioCtx();
+    if (!ctx) { toast('当前浏览器不支持音频'); return; }
+    if (music.el) music.el.pause();
+    music.mode = 'builtin';
+    music.playing = true;
+    music.idx = 0;
+    music.nextAt = ctx.currentTime + 0.18;
+    music.master.gain.cancelScheduledValues(ctx.currentTime);
+    music.master.gain.setTargetAtTime(0.34, ctx.currentTime, 0.4);
+    clearInterval(music.timer);
+    music.timer = setInterval(scheduleMelody, 60);
+    scheduleMelody();
+    setBtn('btnMusic', true);
+    toast('背景音乐：Jingle Bells');
+  }
+
+  function playFile(file) {
+    var ctx = audioCtx();
+    if (ctx) {
+      clearInterval(music.timer);
+      music.timer = 0;
+      music.master.gain.cancelScheduledValues(ctx.currentTime);
+      music.master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.2);
+    }
+    if (music.el) {
+      music.el.pause();
+      music.el = null;
+    }
+    var el = new Audio();
+    el.src = URL.createObjectURL(file);
+    el.loop = true;
+    el.volume = 0.85;
+    var pr = el.play();
+    if (pr && pr.catch) pr.catch(function () { toast('这个格式播不了，换一首试试'); });
+    music.el = el;
+    music.mode = 'file';
+    music.playing = true;
+    setBtn('btnMusic', true);
+    toast('背景音乐：' + file.name.replace(/\.[^.]+$/, ''));
+  }
+
+  function pauseMusic() {
+    music.playing = false;
+    clearInterval(music.timer);
+    music.timer = 0;
+    if (music.ctx && music.master) {
+      music.master.gain.cancelScheduledValues(music.ctx.currentTime);
+      music.master.gain.setTargetAtTime(0.0001, music.ctx.currentTime, 0.25);
+    }
+    if (music.el) music.el.pause();
+    setBtn('btnMusic', false);
+  }
+
+  /* ---------------- 全屏 ---------------- */
+  function toggleFull() {
+    var el = document.documentElement;
+    var fs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fs) {
+      var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (!req) { toast('该浏览器不支持全屏按钮，可用菜单里的全屏'); return; }
+      var pr = req.call(el);
+      if (pr && pr.catch) pr.catch(function () { toast('全屏被拒绝，可用浏览器菜单全屏'); });
+    } else {
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document);
+    }
+  }
+
+  /* ---------------- 控制栏绑定 ---------------- */
+  document.getElementById('btnGesture').addEventListener('click', function () {
+    if (GEST.on) stopGesture();
+    else startGesture();
+  });
+
+  document.getElementById('btnPhoto').addEventListener('click', function () {
+    document.getElementById('photoInput').click();
+  });
+  document.getElementById('photoInput').addEventListener('change', function (e) {
+    if (e.target.files && e.target.files.length) applyPhotos(e.target.files);
+    e.target.value = '';
+  });
+
+  document.getElementById('btnMusic').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (music.playing) {
+      pauseMusic();
+      document.getElementById('musicMenu').classList.remove('show');
+    } else {
+      document.getElementById('musicMenu').classList.add('show');
+    }
+  });
+
+  document.getElementById('btnFull').addEventListener('click', toggleFull);
+
+  document.getElementById('musicMenu').addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var act = t.getAttribute('data-act');
+    if (!act) return;
+    document.getElementById('musicMenu').classList.remove('show');
+    if (act === 'builtin') playBuiltin();
+    else if (act === 'file') document.getElementById('musicInput').click();
+  });
+
+  document.getElementById('musicInput').addEventListener('change', function (e) {
+    if (e.target.files && e.target.files[0]) playFile(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  document.addEventListener('click', function (e) {
+    var menu = document.getElementById('musicMenu');
+    if (!menu.classList.contains('show')) return;
+    if (e.target === document.getElementById('btnMusic')) return;
+    menu.classList.remove('show');
+  });
+
+  document.addEventListener('fullscreenchange', function () {
+    setBtn('btnFull', !!document.fullscreenElement);
+  });
+  document.addEventListener('webkitfullscreenchange', function () {
+    setBtn('btnFull', !!(document.webkitFullscreenElement));
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'f' || e.key === 'F') toggleFull();
+  });
+
   /* ---------------- 主循环 ---------------- */
   var last = 0;
+  var overlayEl = document.querySelector('.overlay');
+  var lastOverlayA = 1;
 
   function frame(now) {
     var t = now / 1000;
@@ -555,11 +1342,12 @@
     last = t;
 
     if (!view.dragging) {
-      view.angle += 0.17 * dt + view.vel * dt;
+      view.angle += (GEST.on ? 0.045 : 0.17) * dt + view.vel * dt;
       view.vel *= Math.pow(0.02, dt);
       if (Math.abs(view.vel) < 0.02) view.vel = 0;
     }
     view.zoom += (view.zoomTarget - view.zoom) * Math.min(1, dt * 6);
+    if (spark > 0) spark = Math.max(0, spark - dt * 1.25);
 
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
@@ -568,6 +1356,12 @@
     var ca = Math.cos(view.angle);
     var sa = Math.sin(view.angle);
     var K = CFG.focal * fit * view.zoom;
+
+    var oa = clamp(1 - Math.max(0, view.zoom - 1.08) * 2.2, 0, 1);
+    if (Math.abs(oa - lastOverlayA) > 0.012) {
+      overlayEl.style.opacity = oa.toFixed(2);
+      lastOverlayA = oa;
+    }
     var baseScale = K / CFG.camZ;
 
     /* 树体底色（给光点一个实心轮廓） */
@@ -598,7 +1392,7 @@
       var z1 = p.x * sa + p.z * ca;
       norm = (z1 + 300) / 600;
       norm = norm < 0 ? 0 : (norm > 1 ? 1 : norm);
-      a = p.alpha * (1 - 0.52 * norm);
+      a = p.alpha * (1 - 0.52 * norm) * (1 + spark * 0.35);
       if (p.tw) a *= 1 - p.tw + p.tw * (0.5 + 0.5 * Math.sin(t * p.speed + p.phase));
       emitPoint(p.x, p.y, p.z, p.sprite, p.size, a);
     }
@@ -609,7 +1403,7 @@
       norm = (z1b + 300) / 600;
       norm = norm < 0 ? 0 : (norm > 1 ? 1 : norm);
       var twinkle = 0.55 + 0.45 * Math.sin(t * p.speed + p.phase);
-      emitPoint(p.x, p.y, p.z, p.sprite, p.size, (1 - 0.45 * norm) * (0.35 + 0.65 * twinkle));
+      emitPoint(p.x, p.y, p.z, p.sprite, p.size, (1 - 0.45 * norm) * (0.35 + 0.65 * twinkle) * (1 + spark * 0.9));
     }
 
     for (i = 0; i < baubles.length; i++) {
@@ -620,16 +1414,36 @@
       emitPoint(p.x, p.y, p.z, p.sprite, p.size, (1 - 0.4 * norm) * (0.75 + 0.25 * Math.sin(t * p.speed + p.phase)));
     }
 
+    /* 照片挂饰 */
+    for (i = 0; i < photoSlots.length; i++) {
+      var ph = photoSlots[i];
+      var pa = ph.baseAng + Math.sin(t * 0.55 + ph.phase) * 0.02;
+      var pxw = Math.cos(pa) * ph.r;
+      var pzw = Math.sin(pa) * ph.r;
+      var pyw = ph.y + Math.sin(t * 0.9 + ph.phase) * 1.8;
+      var z1p = pxw * sa + pzw * ca;
+      var fa = (z1p + ph.r * 0.52) / (ph.r * 1.08);
+      fa = fa < 0 ? 0 : (fa > 1 ? 1 : fa);
+      if (fa > 0.05) emitPhoto(ph.sprite, pxw, pyw, pzw, 86, fa * 0.96);
+    }
+
     visible.sort(function (m, n) { return n.z - m.z; });
 
     for (i = 0; i < visible.length; i++) {
       var it = visible[i];
-      ctx.globalAlpha = it.a;
-      var half = it.d * 0.5;
-      ctx.drawImage(it.sp, it.px - half, it.py - half, it.d, it.d);
+      if (it.photo) {
+        if (it.a < 0.03) continue;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = it.a;
+        ctx.drawImage(it.sp, it.px - it.d * 0.5, it.py - it.d * 0.5, it.d, it.d);
+        ctx.globalCompositeOperation = 'lighter';
+      } else {
+        ctx.globalAlpha = it.a;
+        ctx.drawImage(it.sp, it.px - it.d * 0.5, it.py - it.d * 0.5, it.d, it.d);
+      }
     }
 
-        ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1;
     drawStar(t, baseScale);
 
     /* 雪花 */
